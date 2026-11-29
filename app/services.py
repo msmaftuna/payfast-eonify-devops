@@ -223,7 +223,6 @@ def _change_stock(db: Session, product: Product, change: int) -> int | None:
     """
     new_balance = db.execute(
         update(Product)
-        # Good: the stock check runs inside the UPDATE, so two cashiers can't sell the last item twice.
         .where(Product.id == product.id, Product.quantity + change >= 0) 
         .values(quantity=Product.quantity + change)
         .returning(Product.quantity)
