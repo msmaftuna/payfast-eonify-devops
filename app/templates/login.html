@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="login">
+  <div class="login-brand">
+    <span class="beam" aria-hidden="true"></span>
+    <h1>Eonify warehouse</h1>
+    <p>Stock, sales and suppliers for the shop floor.</p>
+  </div>
+  <form method="post" action="/login" class="panel login-form">
+    <h2>Sign in</h2>
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Username
+      <input name="username" autocomplete="username" required autofocus value="{{ username or '' }}">
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

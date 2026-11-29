@@ -1,1 +1,29 @@
+# Course materials (slides, class roster with classmates' details): never commit them.
 docs/*
+# ...but team docs such as docs/decisions.md are fine.
+!docs/*.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local database (SQLite lives in data/)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets: copy .env.example to .env, never commit .env
+.env
+*.env
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
