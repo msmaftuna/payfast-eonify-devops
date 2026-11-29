@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Products</h1>
+    <p class="page-sub">{{ products|length }} products. Each bar shows stock left; the tick marks the reorder level.</p>
+  </div>
+</div>
+
+{% if user.is_admin %}
+<details class="panel form-panel" {% if form %}open{% endif %}>
+  <summary>Add a product</summary>
+  <form method="post" action="/products" class="form-grid">
+    <label>SKU <input name="sku" required maxlength="32" pattern="[A-Za-z0-9\-]+" value="{{ form.sku or '' }}" placeholder="RICE-5"></label>
+    <label>Name <input name="name" required maxlength="120" value="{{ form.name or '' }}" placeholder="Basmati rice 5 kg"></label>
+    <label>Category <input name="category" maxlength="60" value="{{ form.category or 'General' }}"></label>
+    <label>Price, so‘m <input name="price" type="number" min="0" required value="{{ form.price or '' }}"></label>
+    <label>Opening stock <input name="quantity" type="number" min="0" value="{{ form.quantity or 0 }}"></label>
+    <label>Reorder level <input name="min_quantity" type="number" min="0" value="{{ form.min_quantity or 5 }}"></label>
+    <label>Supplier
+      <select name="supplier_id">
+        <option value="">No supplier</option>
+        {% for s in suppliers %}<option value="{{ s.id }}" {% if form.supplier_id == s.id|string %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn" type="submit">Add product</button>
+  </form>
+</details>
+{% endif %}
+
+<section class="panel">
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>SKU</th><th>Product</th><th>Supplier</th><th class="num">Price</th><th>Stock</th>
+        {% if user.is_admin %}<th>Restock</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in products %}
+      {% set cap = [p.min_quantity * 3, p.quantity, 1]|max %}
+      <tr>
+        <td class="sku">{{ p.sku }}</td>
+        <td><strong>{{ p.name }}</strong><br><small class="muted">{{ p.category }}</small></td>
+        <td>{{ p.supplier.name if p.supplier else '—' }}</td>
+        <td class="num">{{ p.price|som }}</td>
+        <td>
+          <div class="gauge gauge-{{ p.stock_status }}" style="--fill: {{ (p.quantity / cap * 100)|round(1) }}%; --mark: {{ (p.min_quantity / cap * 100)|round(1) }}%">
+            <span class="gauge-track" aria-hidden="true"><span class="gauge-fill"></span><span class="gauge-mark"></span></span>
+            <span class="gauge-label">
+              {%- if p.stock_status == 'out' %}Out of stock
+              {%- elif p.stock_status == 'low' %}{{ p.quantity }} left, reorder
+              {%- else %}{{ p.quantity }} in stock{% endif -%}
+            </span>
+          </div>
+        </td>
+        {% if user.is_admin %}
+        <td>
+          <form method="post" action="/products/{{ p.id }}/restock" class="inline-form">
+            <input name="quantity" type="number" min="1" required placeholder="Units" aria-label="Units of {{ p.name }} to add">
+            <button class="btn btn-small" type="submit">Restock</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">No products yet.{% if user.is_admin %} Add the first one above.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

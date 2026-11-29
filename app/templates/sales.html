@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Sales</h1>
+    <p class="page-sub">A sale can hold several products. If any line is short of stock, nothing is sold.</p>
+  </div>
+  {% if user.is_admin %}<a class="btn btn-ghost" href="/reports/sales.csv">Export 30 days as CSV</a>{% endif %}
+</div>
+
+<section class="panel sale-panel" aria-labelledby="new-sale">
+  <h2 id="new-sale">New sale</h2>
+  <form method="post" action="/sales" id="sale-form">
+    <div id="lines">
+      <div class="sale-line">
+        <label>Product
+          <select name="product_id">
+            <option value="">Choose a product</option>
+            {% for p in products %}
+            <option value="{{ p.id }}" data-price="{{ p.price }}" {% if p.quantity == 0 %}disabled{% endif %}>{{ p.name }} ({{ p.quantity }} in stock)</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Quantity <input name="quantity" type="number" min="1" value="1" required></label>
+        <output class="line-total"></output>
+        <button type="button" class="btn-quiet remove-line" hidden>Remove</button>
+      </div>
+    </div>
+    <div class="sale-actions">
+      <button type="button" class="btn btn-ghost" id="add-line">Add another product</button>
+      <p class="sale-total">Total <output id="sale-total" aria-live="polite">0 so‘m</output></p>
+      <button type="submit" class="btn btn-accent">Record sale</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="history">
+  <div class="panel-head">
+    <h2 id="history">Sales history</h2>
+    <p class="panel-meta">Latest {{ sales|length }}</p>
+  </div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Sale</th><th>Time</th><th>Items</th><th>Cashier</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for s in sales %}
+      <tr>
+        <td><a href="/sales/{{ s.id }}">#{{ s.id }}</a></td>
+        <td>{{ s.created_at|local }}</td>
+        <td>{% for i in s.items %}{{ i.product.name }} × {{ i.quantity }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ s.cashier.username if s.cashier else '—' }}</td>
+        <td class="num">{{ s.total|som }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">No sales yet. Record the first one above.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/sale.js" defer></script>{% endblock %}

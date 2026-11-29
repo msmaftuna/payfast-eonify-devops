@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Suppliers</h1>
+    <p class="page-sub">Who delivers what. Restocks are booked against these companies.</p>
+  </div>
+</div>
+
+{% if user.is_admin %}
+<details class="panel form-panel" {% if form %}open{% endif %}>
+  <summary>Add a supplier</summary>
+  <form method="post" action="/suppliers" class="form-grid">
+    <label>Company name <input name="name" required minlength="2" maxlength="120" value="{{ form.name or '' }}"></label>
+    <label>Phone <input name="phone" maxlength="40" value="{{ form.phone or '' }}" placeholder="+998 71 000-00-00"></label>
+    <button class="btn" type="submit">Add supplier</button>
+  </form>
+</details>
+{% endif %}
+
+<section class="panel">
+  <table class="table">
+    <thead><tr><th>Supplier</th><th>Phone</th><th class="num">Products</th></tr></thead>
+    <tbody>
+    {% for s in suppliers %}
+      <tr>
+        <td><strong>{{ s.name }}</strong></td>
+        <td>{{ s.phone or '—' }}</td>
+        <td class="num">{{ counts.get(s.id, 0) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="empty">No suppliers yet.{% if user.is_admin %} Add the first one above.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

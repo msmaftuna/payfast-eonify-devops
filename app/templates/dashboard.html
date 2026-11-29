@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="report">
+  <p class="report-date">{{ data.now_local.strftime('%A') }}, {{ data.now_local.day }} {{ data.now_local.strftime('%B %Y') }}</p>
+  <h1 class="report-headline">
+    {%- if data.today_sales -%}
+      Today: {{ data.today_revenue|som }} from {{ data.today_sales }} {{ 'sale' if data.today_sales == 1 else 'sales' }}.
+    {%- else -%}
+      No sales yet today.
+    {%- endif -%}
+  </h1>
+  {% set low = data.low_stock|length %}
+  <p class="report-sub">
+    {% if low %}{{ low }} {{ 'product needs' if low == 1 else 'products need' }} restocking.{% else %}Every product is above its minimum.{% endif %}
+    Stock on hand is worth {{ data.stock_value|som }}.
+  </p>
+</section>
+
+<div class="grid-main">
+  <section class="panel" aria-labelledby="chart-title">
+    <div class="panel-head">
+      <h2 id="chart-title">Revenue, last 7 days</h2>
+      <p class="panel-meta">{{ data.week_revenue|som }} in total</p>
+    </div>
+    <ol class="bars">
+      {% for d in data.days %}
+      <li class="bar{% if loop.last %} bar-today{% endif %}">
+        <span class="bar-value" aria-hidden="true">{{ d.revenue|compact_som }}</span>
+        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--h: {{ (d.revenue / peak * 100)|round(1) }}%; --i: {{ loop.index0 }}"></span></span>
+        <span class="bar-day">{{ 'Today' if loop.last else d.day.strftime('%a') }} <small>{{ d.day.day }}</small></span>
+        <span class="visually-hidden">{{ d.revenue|som }} from {{ d.sales }} sales</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="hazard{% if not low %} hazard-clear{% endif %}" aria-labelledby="restock-title">
+    <h2 id="restock-title">{{ 'Restock now' if low else 'Stock levels' }}</h2>
+    {% if low %}
+    <ul class="restock-list">
+      {% for p in data.low_stock %}
+      <li>
+        <span class="restock-name">{{ p.name }}</span>
+        <span class="restock-qty">{% if p.quantity == 0 %}Out of stock{% else %}{{ p.quantity }} left, min {{ p.min_quantity }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if user.is_admin %}<a class="hazard-link" href="/products">Restock on the products page</a>{% endif %}
+    {% else %}
+    <p>Every product is above its minimum. Nothing to reorder today.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid-two">
+  <section class="panel" aria-labelledby="top-title">
+    <div class="panel-head">
+      <h2 id="top-title">Best sellers</h2>
+      <p class="panel-meta">By revenue, all time</p>
+    </div>
+    {% if data.top_products %}
+    {% set best = data.top_products[0].revenue or 1 %}
+    <table class="table">
+      <thead><tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th></tr></thead>
+      <tbody>
+      {% for t in data.top_products %}
+        <tr>
+          <td>{{ t.name }}<span class="share" style="--w: {{ (t.revenue / best * 100)|round(1) }}%"></span></td>
+          <td class="num">{{ t.units }}</td>
+          <td class="num">{{ t.revenue|som }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No sales yet. <a href="/sales">Record the first sale</a> and best sellers show up here.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="latest-title">
+    <div class="panel-head">
+      <h2 id="latest-title">Latest sales</h2>
+      <a class="panel-meta" href="/sales">All sales</a>
+    </div>
+    {% if data.recent_sales %}
+    <table class="table">
+      <thead><tr><th>Sale</th><th>Time</th><th class="num">Units</th><th class="num">Total</th></tr></thead>
+      <tbody>
+      {% for s in data.recent_sales %}
+        <tr>
+          <td><a href="/sales/{{ s.id }}">#{{ s.id }}</a></td>
+          <td>{{ s.created_at|local('%a %H:%M') }}</td>
+          <td class="num">{{ s.units }}</td>
+          <td class="num">{{ s.total|som }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Sales appear here as soon as they are recorded.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

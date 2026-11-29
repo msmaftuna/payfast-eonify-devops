@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="report">
+  <h1 class="report-headline">{{ title }}</h1>
+  <p class="report-sub">{{ message }}</p>
+  <p><a class="btn" href="/">Back to the dashboard</a></p>
+</section>
+{% endblock %}
