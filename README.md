@@ -9,6 +9,14 @@ reordering.
 Built by team **Eonify** for the PDP University DevOps course (Unit 4).
 Topic: *Ombor va savdo* (inventory, suppliers, sales, reports).
 
+## Live demo
+
+**https://payfast-eonify-devops.onrender.com/** (API docs: [/docs](https://payfast-eonify-devops.onrender.com/docs))
+
+> **Note:** the demo runs on Render's free plan. After about 15 minutes without visitors the
+> service goes to sleep, so the first visit can take up to a minute while it starts again.
+> After that it responds normally.
+
 ## Features
 
 | Area | What it does |
